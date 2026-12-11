@@ -51,20 +51,20 @@ arabic-scam-checker reads the message on your own device and lists each warning 
 
 Node.js 22 or newer. ES modules. TypeScript types are included.
 
-> **Status:** version 0.1.0. The package is not on npm yet, so the commands below install it from GitHub. Its dependency, arabic-kit, is also installed from GitHub.
+> **Status:** version 0.1.1. The package is not on npm yet, so the commands below install it from GitHub. Its dependency, arabic-kit v0.1.2, is also installed from GitHub, and `package-lock.json` pins its commit. The tests pass in CI on Ubuntu, Windows and macOS with Node.js 22 and 24.
 
 ## Quick start
 
 ### Install from GitHub
 
 ```bash
-npm install github:malik7mb7/arabic-scam-checker#v0.1.0
+npm install github:malik7mb7/arabic-scam-checker#v0.1.1
 ```
 
 Or install the command line tool globally:
 
 ```bash
-npm install -g github:malik7mb7/arabic-scam-checker#v0.1.0
+npm install -g github:malik7mb7/arabic-scam-checker#v0.1.1
 arabic-scam-checker "message text"
 ```
 
@@ -73,7 +73,7 @@ arabic-scam-checker "message text"
 ```bash
 git clone https://github.com/malik7mb7/arabic-scam-checker.git
 cd arabic-scam-checker
-npm install
+npm ci
 node bin/arabic-scam-checker.js "message text"
 ```
 
@@ -231,10 +231,11 @@ Links are found with or without `http://`, including defanged forms such as `hxx
 | Finding | Weight | What it means |
 |---|---|---|
 | `mixed-script` | 40 | Letters from different alphabets in one domain name. |
-| `lookalike` | 35 | The domain looks like a known brand after folding look-alike letters (`paypa1`, Cyrillic `а`) or has a small typo (`absehr.com`). |
+| `lookalike` | 35 | The domain looks like a known brand after folding look-alike letters (`paypa1`, Cyrillic `а`) or has a small typo (`absehr.com`). Typos are checked only for names of 6 letters or more, with the same first letter. |
+| `brand-other-ending` | 35 | The exact name of a known brand under an ending that is not on the tool's list of its official addresses, such as `absher.com`. It may be a real site of the brand that the list does not have, so check the address with the organization. |
 | `fake-gov` | 35 | A `gov` address outside the official suffix, such as `gov-jo.top`. |
 | `app-download` | 35 | A direct download of an `.apk`, `.exe`, `.ipa` or similar file. |
-| `brand-in-domain` | 30 | A brand name inside another domain, such as `aramex-jo.top` or `absher.sa.example.top`. |
+| `brand-in-domain` | 30 | A brand name inside another domain, such as `aramex-jo.top`, `paypalsecure.net` or `absher.sa.example.top`. Inside a longer word, a name counts only next to a hyphen or digit, or joined to a word such as `secure`, `login` or `my`, so `pineapple.com` and `applebees.com` do not count. |
 | `ip-host` | 30 | An IP address instead of a name. |
 | `userinfo` | 30 | An `@` that hides the real address, including `example.top\@bank.com` and `example.top#@bank.com`. |
 | `fake-suffix` | 25 | A country or `com` ending in the middle of the address, such as `bank.jo.example.top` or `bank.com-secure.top`. |
@@ -387,7 +388,7 @@ hxxps://user@example[.]com | example.com | null | userinfo
 - **Rule-based.** It finds known patterns only. New wording, new scam stories and messages that hide their intent can pass with no warning signs.
 - **False positives and false negatives are possible.** An ordinary message can match a rule, and a real scam can match none.
 - **The brand list is maintained by hand and is incomplete.** Look-alikes of organizations that are not on the list are not detected as look-alikes. Other link checks still apply.
-- **Short brand names are not fuzzy-matched.** Names of 4 letters or fewer, such as `dhl` or `cbj`, are matched only as a whole label or a hyphen-separated part of a domain, never by spelling distance, to avoid false alarms.
+- **Short brand names are not fuzzy-matched.** Names of 4 letters or fewer, such as `dhl` or `cbj`, are matched only as a whole label or a hyphen-separated part of a domain. Only names of 6 letters or more are matched by spelling distance. This avoids false alarms, but a brand name joined to a word that is not on the tool's list (`applehelpdesk`) is not found.
 - **Arabizi spelling varies a lot.** The word lists cover common Levantine and Gulf spellings, not every spelling.
 - **Text only.** Images, voice notes and QR codes are not checked.
 - **Not a substitute for calling your bank.** If a message worries you, contact the organization through the number on your card or its official app. If you already shared a code or card details, call your bank at once.

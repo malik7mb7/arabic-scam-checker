@@ -5,6 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+### Fixed
+
+- Ordinary domains are no longer reported as brands: `cloud.com`, `pcloud.com` and `apply-now.com` (Apple), `pineapple.com` and `applebees.com` (Apple), `sanadak.com` (Sanad) and `cab-booking.com` (Cairo Amman Bank). Spelling distance is now measured on the letters as written, only for names of 6 letters or more, and only with the same first letter. Inside a longer word, a brand name counts only next to a hyphen or digit or joined to a word such as `secure`, `login` or `my`. The name `cab` was removed from Cairo Amman Bank.
+- Official country sites added: Amazon Egypt, United Kingdom, Germany, France and India; Arab Bank and Bank of Jordan country sites listed on their main websites.
+- The exact name of a brand under an ending that is not on the list (such as `dhl.com.sa`) now gets the new finding `brand-other-ending`, which says that the ending is not on this tool's list, instead of saying that the site is not the official address.
+
+### Changed
+
+- arabic-kit is now v0.1.2 from GitHub, and `package-lock.json` pins its commit. CI uses `npm ci` and also runs on macOS.
+- The command line file is executable.
+
+## [0.1.0] - 2026-12-11
+
 ### Added
 
 - `check(message)`: offline check of an SMS or WhatsApp message in Arabic (formal and dialect), Arabizi or English, with the reasons in formal Arabic and English.

@@ -1,6 +1,6 @@
 {
   "name": "@malik7mb7/arabic-scam-checker",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Offline checker that explains why an Arabic, Arabizi or English SMS or WhatsApp message looks like a scam. Built for Jordan, the Levant and the Gulf.",
   "keywords": [
     "scam",
@@ -44,7 +44,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@malik7mb7/arabic-kit": "github:malik7mb7/arabic-kit#v0.1.1"
+    "@malik7mb7/arabic-kit": "github:malik7mb7/arabic-kit#v0.1.2"
   },
   "scripts": {
     "test": "node --test",

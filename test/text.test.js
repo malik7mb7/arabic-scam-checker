@@ -31,10 +31,10 @@ test("prepare keeps a map back to the original text", () => {
 });
 
 test("prepare removes hidden characters and reports them", () => {
-  const p = prepare("ac​count");
+  const p = prepare("ac\u200Bcount");
   assert.equal(p.norm, "account");
   assert.deepEqual(p.tricks.map((t) => t.type), ["hidden-in-word"]);
-  assert.equal(stripInvisible("a​b‮c"), "abc");
+  assert.equal(stripInvisible("a\u200Bb\u202Ec"), "abc");
 });
 
 test("prepare folds look-alike letters only inside mixed-script words", () => {

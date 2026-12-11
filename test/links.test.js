@@ -29,7 +29,7 @@ test("official domains produce no findings but are reported as official", () => 
 });
 
 test("look-alike and typo domains", () => {
-  assert.ok(fids(checkLink("absher.com")).includes("lookalike"));
+  assert.deepEqual(fids(checkLink("absher.com")), ["brand-other-ending"]);
   assert.ok(fids(checkLink("abshir.sa")).includes("lookalike"));
   assert.ok(fids(checkLink("ararnex.com")).includes("lookalike"));
   assert.ok(fids(checkLink("paypa1.com")).includes("lookalike"));
@@ -128,4 +128,34 @@ test("every official brand domain passes its own check", async () => {
       assert.equal(r.official, b.name, d);
     }
   }
+});
+
+test("ordinary domains are not taken for a brand", () => {
+  for (const d of ["cloud.com", "pcloud.com", "apply-now.com", "pineapple.com", "applebees.com", "sanadak.com", "cab-booking.com"]) {
+    assert.deepEqual(fids(checkLink(`https://${d}`)), [], d);
+  }
+});
+
+test("a brand name joined to a scam word or a digit is still found", () => {
+  for (const d of ["applesupport.com", "paypalsecure.net", "secure-alrajhi.com", "myabsher.co", "aramex2.top", "verifyabsher.com"]) {
+    assert.ok(fids(checkLink(`https://${d}`)).includes("brand-in-domain"), d);
+  }
+  assert.ok(fids(checkLink("https://cairoamman-jo.top")).includes("brand-in-domain"));
+});
+
+test("a typo of a brand of 6 or more letters is still a look-alike", () => {
+  for (const d of ["absehr.com", "abshir.sa", "aramax.com", "paypall.com"]) assert.ok(fids(checkLink(`https://${d}`)).includes("lookalike"), d);
+});
+
+test("official country sites are not reported, and an exact brand name under another ending is worded softly", () => {
+  for (const d of ["amazon.eg", "amazon.co.uk", "amazon.de", "amazon.fr", "amazon.in", "www.arabbank.com.eg", "gis.bankofjordan.com.jo"]) {
+    const r = checkLink(`https://${d}`);
+    assert.deepEqual(fids(r), [], d);
+    assert.ok(r.official, d);
+  }
+  const other = checkLink("https://dhl.com.sa");
+  assert.deepEqual(fids(other), ["brand-other-ending"]);
+  assert.match(other.findings[0].en, /uses the name "DHL" under an ending that is not on this tool's list/);
+  assert.match(other.findings[0].ar, /«دي إتش إل»/);
+  assert.equal(other.findings[0].weight, 35);
 });

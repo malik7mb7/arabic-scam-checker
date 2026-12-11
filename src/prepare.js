@@ -17,8 +17,8 @@ const HIDDEN = new RegExp(`[${HIDDEN_SET}]`, "u");
 const BIDI = new RegExp(`[${BIDI_SET}]`, "u");
 const CONTROL = new RegExp(`[${CONTROL_SET}]`, "u");
 // Embeddings, overrides and isolates can reorder what the reader sees.
-const BIDI_REORDER = /[‪-‮⁦-⁩]/u;
-const ARABIC_BLOCK = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/u;
+const BIDI_REORDER = /[\u202A-\u202E\u2066-\u2069]/u;
+const ARABIC_BLOCK = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-\uFEFF]/u;
 const STYLED = /[\u{1D400}-\u{1D7FF}！-～\u{1F130}-\u{1F189}Ⓐ-ⓩ]/u;
 const SPACE = /\s/u;
 // Ideographic and fullwidth full stops, used to hide the dots of a link.
@@ -142,7 +142,7 @@ export function prepare(input) {
 
 // ZWNJ and ZWJ have real uses in some Arabic-script text; do not report them between Arabic letters.
 function isJoinerBetweenArabic(c, prev, next) {
-  return (c === "‌" || c === "‍") && ARABIC_BLOCK.test(prev) && ARABIC_BLOCK.test(next);
+  return (c === "\u200C" || c === "\u200D") && ARABIC_BLOCK.test(prev) && ARABIC_BLOCK.test(next);
 }
 
 /**

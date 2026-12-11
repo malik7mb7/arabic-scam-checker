@@ -129,13 +129,14 @@ test("link tricks from the review", () => {
   assert.ok(!fids(checkLink("https://www.example.com/?mail=a@b.com")).includes("userinfo"));
   assert.ok(fids(checkLink("https://snb-sa.top")).includes("brand-in-domain"));
   assert.ok(fids(checkLink("https://apple-id.com")).some((id) => id === "lookalike" || id === "brand-in-domain"));
-  assert.ok(fids(checkLink("https://cab-jo.top")).includes("brand-in-domain"));
+  assert.ok(fids(checkLink("https://cairoamman-jo.top")).includes("brand-in-domain"));
+  assert.ok(!fids(checkLink("https://cab-jo.top")).includes("brand-in-domain"));
   assert.ok(fids(checkLink("https://xn--80ak6aa92e.com")).includes("lookalike"));
   // A name fully in Arabic letters is a normal address; an Arabic name on .com still gets a note.
   assert.ok(!fids(checkLink("https://عربي.امارات")).includes("punycode"));
   assert.ok(fids(checkLink("https://ارامكس.com")).includes("punycode"));
   // Invisible characters and look-alike dots are removed from what is shown.
-  assert.equal(checkLink("https://go​v-jo.top").defanged, "hxxps://gov-jo[.]top");
+  assert.equal(checkLink("https://go\u200Bv-jo.top").defanged, "hxxps://gov-jo[.]top");
   assert.equal(defang("evil。top/x"), "evil[.]top/x");
   assert.deepEqual(extractLinks("pay at evil。top/p now").map((l) => l.raw), ["evil。top/p"]);
   assert.equal(checkLink("evil．top/pay").host, "evil.top");
@@ -175,8 +176,8 @@ test("links inside evidence are defanged", () => {
 });
 
 test("right-to-left and left-to-right embeddings count as direction tricks", () => {
-  assert.ok(ids(check("download ‫kpa.exe‬ now")).includes("bidi-override"));
-  assert.ok(ids(check("download ‪exe.apk‬ now")).includes("bidi-override"));
+  assert.ok(ids(check("download \u202Bkpa.exe\u202C now")).includes("bidi-override"));
+  assert.ok(ids(check("download \u202Aexe.apk\u202C now")).includes("bidi-override"));
 });
 
 test("long inputs of the maximum length are checked quickly", () => {

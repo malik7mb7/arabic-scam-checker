@@ -3,7 +3,9 @@
 // links to that domain; it never makes a message "safe".
 //
 // tokens: names to look for inside other domains. Short tokens (3-4 letters) are only matched
-// as a whole label or a hyphen-separated part, never fuzzily, to avoid false alarms.
+// as a whole label or a hyphen-separated part. Longer tokens also match inside a label when they
+// touch a hyphen or digit or are joined to a word such as "secure"; only tokens of 6 letters or
+// more are matched by spelling distance.
 
 export const BRANDS = [
   // Jordan
@@ -13,10 +15,10 @@ export const BRANDS = [
   { name: "Sanad", nameAr: "تطبيق سند", domains: ["sanad.gov.jo"], tokens: ["sanad"] },
   { name: "Public Security Directorate", nameAr: "مديرية الأمن العام", domains: ["psd.gov.jo"], tokens: ["psd"] },
   { name: "eFAWATEERcom", nameAr: "إي فواتيركم", domains: ["efawateercom.jo"], tokens: ["efawateercom", "efawateer"] },
-  { name: "Arab Bank", nameAr: "البنك العربي", domains: ["arabbank.com", "arabbank.jo"], tokens: ["arabbank"] },
-  { name: "Bank of Jordan", nameAr: "بنك الأردن", domains: ["bankofjordan.com"], tokens: ["bankofjordan"] },
+  { name: "Arab Bank", nameAr: "البنك العربي", domains: ["arabbank.com", "arabbank.jo", "arabbank.ae", "arabbank.bh", "arabbank.com.eg", "arabbank.com.lb", "arabbank.com.qa", "arabbank.ps", "arabbank.dz", "arabbank.ma", "arabbank.ch", "arabbank.com.au"], tokens: ["arabbank"] },
+  { name: "Bank of Jordan", nameAr: "بنك الأردن", domains: ["bankofjordan.com", "bankofjordan.com.jo", "bankofjordan.com.ps", "bankofjordan.com.bh", "bankofjordan.com.iq"], tokens: ["bankofjordan"] },
   { name: "Housing Bank", nameAr: "بنك الإسكان", domains: ["hbtf.com"], tokens: ["hbtf", "housingbank"] },
-  { name: "Cairo Amman Bank", nameAr: "بنك القاهرة عمان", domains: ["cab.jo"], tokens: ["cairoamman", "cab"] },
+  { name: "Cairo Amman Bank", nameAr: "بنك القاهرة عمان", domains: ["cab.jo"], tokens: ["cairoamman"] },
   { name: "Bank al Etihad", nameAr: "بنك الاتحاد", domains: ["bankaletihad.com"], tokens: ["bankaletihad"] },
   { name: "Zain", nameAr: "زين", domains: ["zain.com", "jo.zain.com"], tokens: ["zain"] },
   // ZainCash is the Iraqi wallet; Zain Cash in Jordan is part of zain.com.
@@ -52,7 +54,7 @@ export const BRANDS = [
   { name: "FedEx", nameAr: "فيدكس", domains: ["fedex.com"], tokens: ["fedex"] },
   { name: "WhatsApp", nameAr: "واتساب", domains: ["whatsapp.com", "whatsapp.net"], tokens: ["whatsapp"] },
   { name: "PayPal", nameAr: "باي بال", domains: ["paypal.com", "paypalobjects.com"], tokens: ["paypal"] },
-  { name: "Amazon", nameAr: "أمازون", domains: ["amazon.com", "amazon.sa", "amazon.ae"], tokens: ["amazon"] },
+  { name: "Amazon", nameAr: "أمازون", domains: ["amazon.com", "amazon.sa", "amazon.ae", "amazon.eg", "amazon.co.uk", "amazon.de", "amazon.fr", "amazon.in"], tokens: ["amazon"] },
   { name: "Apple", nameAr: "آبل", domains: ["apple.com", "icloud.com"], tokens: ["icloud", "apple", "appleid"] },
   { name: "Netflix", nameAr: "نتفليكس", domains: ["netflix.com"], tokens: ["netflix"] },
   { name: "Telegram", nameAr: "تيليجرام", domains: ["telegram.org"], tokens: ["telegram"] },

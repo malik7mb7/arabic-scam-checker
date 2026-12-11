@@ -147,6 +147,7 @@ const F = {
   "many-subdomains": { weight: 10, ar: "اسم الموقع طويل وفيه أجزاء كثيرة، وقد يكون الهدف إخفاء الاسم الحقيقي.", en: "The website name is long with many parts, which can hide the real name." },
   "fake-gov": { weight: 35, ar: "الرابط يوحي بأنه موقع حكومي لكنه لا ينتهي باللاحقة الحكومية الرسمية (مثل gov.jo أو gov.sa).", en: "The link looks like a government website but does not end in the official government suffix (such as gov.jo or gov.sa)." },
   lookalike: { weight: 35, ar: "اسم الموقع يشبه اسم «{brand}» لكنه ليس عنوانه الرسمي.", en: "The website name looks like \"{brand}\" but is not its official address." },
+  "brand-other-ending": { weight: 35, ar: "الرابط يستعمل اسم «{brand}» مع لاحقة ليست في قائمة هذه الأداة لعناوينه الرسمية.", en: "The link uses the name \"{brand}\" under an ending that is not on this tool's list of its official addresses." },
   "brand-in-domain": { weight: 30, ar: "الرابط يستعمل اسم «{brand}» داخل عنوان موقع آخر.", en: "The link uses the name \"{brand}\" inside another website's address." },
 };
 
@@ -231,12 +232,34 @@ export function checkLink(raw) {
   if (!official && ((sub.length >= 2 && ending.test(sub[sub.length - 1])) || (sub.length >= 1 && /^(?:com|gov|net|org)-/.test(registrable)))) add("fake-suffix");
 
   // "paypal.me/name" itself says nothing about PayPal: the service is real, the page is anyone's.
-  if (!official && host !== platform) checkBrands(host, registrable, unicodeHost, add);
+  if (!official && host !== platform) checkBrands(host, registrable, unicodeHost, add, Boolean(platform));
   return { raw: String(raw), defanged: defang(raw), host: unicodeHost, official: official ? official.name : null, findings };
 }
 
-function checkBrands(host, registrable, unicodeHost, add) {
+// Words that scam domains join to a brand name: "applesupport", "paypalsecure", "myabsher".
+// A brand name inside a longer word counts only at the start or end of the label with one of
+// these words as the rest, or next to a hyphen or digit, so "pineapple" and "applebees" do not.
+const JOIN_WORDS = "secure|security|login|signin|verify|verification|update|support|help|account|accounts|service|services|online|pay|payment|payments|bank|card|id|auth|web|app|portal|center|centre|care|alert|alerts|info|my|www|mobile|official|track|tracking|delivery|parcel|refund|bonus|gift|reward|rewards|jo|sa|ae|kw|qa|bh|om|eg";
+// Compared with folded labels, so the words are folded too ("verify" becomes "verlfy").
+const JOIN_RE = new RegExp(`^(?:${JOIN_WORDS.split("|").map((w) => foldLookalike(w)).join("|")})+$`);
+
+/** True when token appears in label at a position that marks it as a name, not part of a word. */
+function nameInLabel(label, token) {
+  for (let i = label.indexOf(token); i !== -1; i = label.indexOf(token, i + 1)) {
+    const before = label.slice(0, i);
+    const after = label.slice(i + token.length);
+    const edge = (c) => c === undefined || c === "-" || /[0-9]/.test(c);
+    if (edge(before.at(-1)) && edge(after[0])) return true;
+    if (/[-0-9]$/.test(before) || /^[-0-9]/.test(after)) return true;
+    if ((!before && JOIN_RE.test(after)) || (!after && JOIN_RE.test(before))) return true;
+  }
+  return false;
+}
+
+function checkBrands(host, registrable, unicodeHost, add, onPlatform) {
   const regUnicode = (domainToUnicode(registrable) || registrable).split(".")[0];
+  const plain = regUnicode.normalize("NFKC").toLowerCase();
+  const plainParts = plain.split("-").filter(Boolean);
   const folded = foldLookalike(regUnicode);
   const foldedJoined = folded.replace(/-/g, "");
   const parts = folded.split("-").filter(Boolean);
@@ -247,20 +270,28 @@ function checkBrands(host, registrable, unicodeHost, add) {
       const token = foldLookalike(rawToken);
       const short = token.length <= 4;
       // One finding per brand is enough.
+      if (plain === rawToken) {
+        // The exact name under an ending this tool does not list: it may be a real site of the brand.
+        // On a service where anyone can make a page ("arabbank.github.io") it is someone's page.
+        add(onPlatform ? "brand-in-domain" : "brand-other-ending", { brand });
+        break;
+      }
       if (folded === token || foldedJoined === token) {
         add("lookalike", { brand });
         break;
       }
       const inParts = parts.includes(token) || subLabels.some((l) => l === token || l.split("-").includes(token));
-      const inside = !short && (foldedJoined.includes(token) || subLabels.some((l) => l.includes(token)));
+      const inside = !short && [folded, ...subLabels].some((l) => nameInLabel(l, token));
       if (inParts || inside) {
         add("brand-in-domain", { brand });
         break;
       }
-      if (!short && token.length >= 5) {
-        const max = token.length >= 9 ? 2 : 1;
+      // Spelling distance on the letters as written (not folded, so "icloud" is not "lcloud" and close
+      // to "cloud"), only for names of 6 letters or more, and only with the same first letter.
+      if (rawToken.length >= 6) {
+        const max = rawToken.length >= 9 ? 2 : 1;
         // Compare only parts that are long enough themselves: "post" must not look like "qpost".
-        if ([foldedJoined, ...parts].some((p) => p.length >= 5 && editDistance(p, token, max) <= max)) {
+        if ([plain.replace(/-/g, ""), ...plainParts].some((p) => p.length >= 5 && p[0] === rawToken[0] && editDistance(p, rawToken, max) <= max)) {
           add("lookalike", { brand });
           break;
         }

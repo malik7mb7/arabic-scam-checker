@@ -39,7 +39,7 @@ const SCAMS = [
   ["لديك مخالفة سير غير مدفوعة. ادفع الآن عبر gov-jo.top/pay وإلا ستتضاعف الغرامة", "high", ["fine", "threat", "link-fake-gov", "link-risky-tld"]],
   ["Unpaid traffic fine. Pay today at hukooma-moi.top to avoid legal action", "high", ["fine", "threat", "link-lookalike"]],
   // Prize
-  ["مبروك! ربحت جائزة 5000 دينار من السحب الشهري. لاستلام جائزتك اضغط على الرابط www.absher.com", "high", ["prize", "link-lookalike", "open-link"]],
+  ["مبروك! ربحت جائزة 5000 دينار من السحب الشهري. لاستلام جائزتك اضغط على الرابط www.absher.com", "high", ["prize", "link-brand-other-ending", "open-link"]],
   ["Congratulations, you have won an iPhone! Claim your prize: http://192.0.2.10/win", "high", ["prize", "link-ip-host", "link-plain-http"]],
   // Jobs, investment, grants
   ["فرصة عمل من البيت، دخل يومي يصل إلى 50 دينار، فقط لايك للفيديوهات واربح", "medium", ["easy-job"]],
@@ -133,19 +133,19 @@ test("negated requests are not flagged", () => {
 });
 
 test("hidden characters and look-alike letters are reported", () => {
-  const r = check("Ва​nk alert: your account is suspended");
+  const r = check("Ва\u200Bnk alert: your account is suspended");
   assert.ok(ids(r).includes("mixed-script"));
   assert.ok(ids(r).includes("hidden-in-word"));
   assert.ok(ids(r).includes("account-blocked"));
   const styled = check("𝐘𝐨𝐮𝐫 𝐚𝐜𝐜𝐨𝐮𝐧𝐭 𝐢𝐬 𝐬𝐮𝐬𝐩𝐞𝐧𝐝𝐞𝐝");
   assert.ok(ids(styled).includes("styled"));
   assert.ok(ids(styled).includes("account-blocked"));
-  const rlo = check("Invoice attached: payment‮fdp.exe");
+  const rlo = check("Invoice attached: payment\u202Efdp.exe");
   assert.ok(ids(rlo).includes("bidi-override"));
 });
 
 test("ZWNJ between Arabic letters is not reported", () => {
-  assert.equal(check("مرحبا‌بكم").level, "none");
+  assert.equal(check("مرحبا\u200Cبكم").level, "none");
 });
 
 test("defanged links in a message are shown once defanged", () => {
