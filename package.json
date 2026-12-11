@@ -44,7 +44,7 @@
     "node": ">=22"
   },
   "dependencies": {
-    "@malik7mb7/arabic-kit": "^0.1.0"
+    "@malik7mb7/arabic-kit": "github:malik7mb7/arabic-kit#v0.1.0"
   },
   "scripts": {
     "test": "node --test",

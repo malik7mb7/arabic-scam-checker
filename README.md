@@ -51,21 +51,20 @@ arabic-scam-checker reads the message on your own device and lists each warning 
 
 Node.js 22 or newer. ES modules. TypeScript types are included.
 
-> **Status:** version 0.1.0. The package and its dependency `@malik7mb7/arabic-kit` are not published to npm yet, and the npm name may still change before the first release.
+> **Status:** version 0.1.0. The package is not on npm yet, so the commands below install it from GitHub. Its dependency, arabic-kit, is also installed from GitHub.
 
 ## Quick start
 
-### Install from npm
+### Install from GitHub
 
 ```bash
-npm install @malik7mb7/arabic-scam-checker
+npm install github:malik7mb7/arabic-scam-checker#v0.1.0
 ```
 
-Run the command line tool without installing it, or install it globally:
+Or install the command line tool globally:
 
 ```bash
-npx @malik7mb7/arabic-scam-checker "message text"
-npm install -g @malik7mb7/arabic-scam-checker
+npm install -g github:malik7mb7/arabic-scam-checker#v0.1.0
 arabic-scam-checker "message text"
 ```
 
