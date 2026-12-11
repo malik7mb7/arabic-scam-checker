@@ -1,0 +1,54 @@
+{
+  "name": "@malik7mb7/arabic-scam-checker",
+  "version": "0.1.0",
+  "description": "Offline checker that explains why an Arabic, Arabizi or English SMS or WhatsApp message looks like a scam. Built for Jordan, the Levant and the Gulf.",
+  "keywords": [
+    "scam",
+    "phishing",
+    "smishing",
+    "sms",
+    "whatsapp",
+    "arabic",
+    "arabizi",
+    "fraud",
+    "jordan",
+    "gulf",
+    "offline",
+    "homoglyph"
+  ],
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "malik7mb7",
+  "homepage": "https://github.com/malik7mb7/arabic-scam-checker#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malik7mb7/arabic-scam-checker.git"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "types": "./src/index.d.ts",
+  "bin": {
+    "arabic-scam-checker": "bin/arabic-scam-checker.js"
+  },
+  "files": [
+    "src/*.js",
+    "src/index.d.ts",
+    "bin/*.js"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@malik7mb7/arabic-kit": "^0.1.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node bin/arabic-scam-checker.js",
+    "readme:check": "node scripts/readme-check.mjs README.md"
+  }
+}
